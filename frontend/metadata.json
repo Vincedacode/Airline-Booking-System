@@ -1,0 +1,6 @@
+{
+  "name": "Aetheris Airways — 3D Airplane Hero",
+  "description": "Cinematic scroll-controlled 3D commercial airplane hero experience transitioning seamlessly from exterior flight above the clouds into the passenger cabin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
