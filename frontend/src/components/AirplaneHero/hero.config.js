@@ -156,17 +156,21 @@ export const DEFAULT_AIRPLANE_HERO_CONFIG = {
     cabinOverlayStart: 0.82,
   },
   copy: {
-    eyebrow: 'Aetheris Airways · International Fleet',
-    headline: 'Step aboard before takeoff.',
-    supportingText:
-      'Scroll to glide from cruising altitude straight through our sunlit cabin windows and explore every detail inside.',
-    ctaText: 'Book a Flight',
-    cabinEyebrow: 'Quiet Horizon Cabin',
-    cabinHeadline: 'Crafted for serene long-haul comfort.',
-    cabinSupportingText:
-      'Warm ambient cove lighting, sculpted ergonomic seating, and wide panoramic windows above the clouds.',
-    cabinCtaText: 'Reserve Your Seat',
-  },
+  eyebrow: 'AETHERIS AIRWAYS · YOUR JOURNEY BEGINS HERE',
+  headline: 'The world is closer than you think.',
+  supportingText:
+    'Discover new destinations, enjoy exceptional comfort, and experience a more effortless way to travel. Your next journey starts with Aetheris.',
+
+  ctaText: 'Explore Flights',
+
+  cabinEyebrow: 'THE AETHERIS EXPERIENCE',
+  cabinHeadline: 'Where every journey feels exceptional.',
+  cabinSupportingText:
+    'Settle into thoughtfully designed comfort, enjoy a relaxing cabin atmosphere, and let us take care of every detail along the way.',
+
+  cabinCtaText: 'Book Your Journey',
+}
+
 };
 
 export function mergeHeroConfig(base, overrides) {
