@@ -1,31 +1,173 @@
-import { Link } from 'react-router-dom';
 
-export default function Navbar({ pastHero = false, onSearchFlights }) {
-  const navLinkClass = `transition-colors whitespace-nowrap shrink-0 ${
-    pastHero ? 'hover:text-slate-900' : 'hover:text-white'
-  }`;
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Menu, Plane, X } from 'lucide-react';
+
+const NAV_LINKS = [
+  { label: 'Home', href: '#top' },
+  { label: 'Destinations', href: '#destinations' },
+  { label: 'Flights', href: '#popular-flights' },
+  { label: 'Why Aetheris', href: '#why-aetheris' },
+  { label: 'Contact', href: '#contact' },
+];
+
+export default function Navbar({ pastHero = false }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const textColor = pastHero ? 'text-slate-900' : 'text-white';
+  const mutedColor = pastHero ? 'text-slate-600' : 'text-white/80';
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-8 px-6 py-4 transition-colors duration-200 sm:px-12 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         pastHero
-          ? 'border-b border-slate-200 bg-white text-slate-900'
-          : 'bg-gradient-to-b from-slate-950/55 to-transparent text-white'
+          ? 'bg-white/95 shadow-sm backdrop-blur-md'
+          : 'bg-gradient-to-b from-slate-950/50 to-transparent'
       }`}
     >
-      <Link to="/" className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tracking-tight" aria-label="Aetheris Airways home">
-        Aetheris Airways
-      </Link>
-      <nav aria-label="Main navigation" className={`hidden items-center gap-7 text-sm font-medium md:flex ${pastHero ? 'text-slate-600' : 'text-white/90'}`}>
-        <a href="/#experience" className={navLinkClass}>Cabin Tour</a>
-        <a href="/#booking-anchor" className={navLinkClass}>Book Flights</a>
-        <a href="/#booking-anchor" className={navLinkClass}>Our Fleet</a>
-        <a href="/#booking-anchor" className={navLinkClass}>Destinations</a>
-      </nav>
-      <div className="shrink-0">
-        <button type="button" onClick={onSearchFlights} className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold shadow-sm transition-colors ${pastHero ? 'bg-slate-900 text-white hover:bg-slate-800' : 'bg-white text-slate-950 hover:bg-sky-50'}`}>
-          Search Flights
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
+
+        {/* Brand */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className={`group flex shrink-0 items-center gap-3 ${textColor}`}
+          aria-label="Aetheris Airways home"
+        >
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+              pastHero
+                ? 'bg-slate-900 text-white'
+                : 'bg-white/15 text-white backdrop-blur-sm'
+            }`}
+          >
+            <Plane size={21} strokeWidth={1.8} />
+          </span>
+
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-lg font-bold tracking-[0.12em]">
+              AETHERIS
+            </span>
+            <span className={`mt-1 text-[9px] font-semibold tracking-[0.32em] ${mutedColor}`}>
+              AIRWAYS
+            </span>
+          </span>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-8 lg:flex"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className={`text-[13px] font-medium transition-colors hover:opacity-70 ${mutedColor}`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Desktop Authentication */}
+        <div className="hidden items-center gap-5 lg:flex">
+          <Link
+            to="/login"
+            className={`text-sm font-semibold transition-opacity hover:opacity-70 ${textColor}`}
+          >
+            Log In
+          </Link>
+
+          <Link
+            to="/register"
+            className={`group flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-all ${
+              pastHero
+                ? 'bg-slate-900 text-white hover:bg-slate-800'
+                : 'bg-white text-slate-950 hover:bg-sky-50'
+            }`}
+          >
+            Sign Up
+            <ArrowUpRight
+              size={16}
+              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors lg:hidden ${
+            pastHero
+              ? 'text-slate-900 hover:bg-slate-100'
+              : 'text-white hover:bg-white/10'
+          }`}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
+      </div>
+
+      {/* Mobile Navigation */}
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-in-out lg:hidden ${
+          menuOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div
+          className={`space-y-5 px-6 pb-7 pt-3 ${
+            pastHero ? 'bg-white' : 'bg-slate-950/95 backdrop-blur-xl'
+          }`}
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={closeMenu}
+                className={`border-b py-3 text-sm font-medium transition-colors ${
+                  pastHero
+                    ? 'border-slate-100 text-slate-700 hover:text-slate-950'
+                    : 'border-white/10 text-white/85 hover:text-white'
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className={`flex-1 rounded-lg border py-3 text-center text-sm font-semibold transition-colors ${
+                pastHero
+                  ? 'border-slate-200 text-slate-900 hover:bg-slate-50'
+                  : 'border-white/20 text-white hover:bg-white/10'
+              }`}
+            >
+              Log In
+            </Link>
+
+            <Link
+              to="/register"
+              onClick={closeMenu}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-colors ${
+                pastHero
+                  ? 'bg-slate-900 text-white hover:bg-slate-800'
+                  : 'bg-white text-slate-950 hover:bg-sky-50'
+              }`}
+            >
+              Sign Up
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </div>
       </div>
     </header>
   );
