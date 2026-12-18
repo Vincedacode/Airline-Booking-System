@@ -5,55 +5,55 @@ import {
   Linkedin,
   Mail,
   MapPin,
-  Phone,
   Plane,
   Twitter,
-} from "lucide-react";
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const footerGroups = [
   {
-    title: "Explore",
+    title: 'Explore',
     links: [
-      { label: "Destinations", href: "#destinations" },
-      { label: "Popular Flights", href: "#popular-flights" },
-      { label: "Book a Flight", href: "#booking-anchor" },
-      { label: "Cabin Experience", href: "#experience" },
+      { label: 'Destinations', href: '/#destinations' },
+      { label: 'Popular Flights', href: '/#popular-flights' },
+      { label: 'Book a Flight', href: '/#booking-anchor' },
+      { label: 'Cabin Experience', href: '/#experience' },
     ],
   },
   {
-    title: "Travel Information",
+    title: 'Travel Information',
     links: [
-      { label: "Baggage Information", href: "#booking-anchor" },
-      { label: "Travel Requirements", href: "#booking-anchor" },
-      { label: "Check-in", href: "#booking-anchor" },
-      { label: "Flight Status", href: "#booking-anchor" },
+      { label: 'Baggage Information', href: '/contact#faqs' },
+      { label: 'Travel Requirements', href: '/contact#faqs' },
+      { label: 'Check-in', href: '/contact#faqs' },
+      { label: 'Flight Status', href: '/contact#faqs' },
     ],
   },
   {
-    title: "Company",
+    title: 'Company',
     links: [
-      { label: "About Aetheris", href: "#top" },
-      { label: "Our Fleet", href: "#top" },
-      { label: "Careers", href: "#top" },
-      { label: "Contact Us", href: "#footer-contact" },
+      { label: 'About Aetheris', href: '/#top' },
+      { label: 'Our Fleet', href: '/#top' },
+      { label: 'Careers', href: '/#top' },
+      { label: 'Contact Us', href: '/contact', isRoute: true },
     ],
   },
   {
-    title: "Support",
+    title: 'Support',
     links: [
-      { label: "Help Centre", href: "#footer-contact" },
-      { label: "FAQs", href: "#footer-contact" },
-      { label: "Privacy Policy", href: "#footer-legal" },
-      { label: "Terms & Conditions", href: "#footer-legal" },
+      { label: 'Help Centre', href: '/contact', isRoute: true },
+      { label: 'FAQs', href: '/contact#faqs' },
+      { label: 'Privacy Policy', href: '/contact#footer-legal' },
+      { label: 'Terms & Conditions', href: '/contact#footer-legal' },
     ],
   },
 ];
 
 const socialLinks = [
-  { label: "Instagram", href: "https://instagram.com", icon: Instagram },
-  { label: "Facebook", href: "https://facebook.com", icon: Facebook },
-  { label: "Twitter", href: "https://x.com", icon: Twitter },
-  { label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin },
+  { label: 'Instagram', href: 'https://instagram.com', icon: Instagram },
+  { label: 'Facebook', href: 'https://facebook.com', icon: Facebook },
+  { label: 'Twitter', href: 'https://x.com', icon: Twitter },
+  { label: 'LinkedIn', href: 'https://linkedin.com', icon: Linkedin },
 ];
 
 export default function Footer() {
@@ -61,24 +61,23 @@ export default function Footer() {
     <footer className="bg-[#07192f] text-white">
       <div className="mx-auto max-w-7xl px-5 pb-8 pt-16 sm:px-10 lg:px-16 lg:pt-20">
         <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[1.4fr_2fr] lg:gap-16">
-          {/* Brand */}
           <div className="max-w-sm">
-            <a
-              href="#top"
+            <Link
+              to="/"
               className="inline-flex items-center gap-2 font-display text-xl font-semibold tracking-tight"
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#07192f]">
                 <Plane size={19} />
               </span>
               Aetheris Airways
-            </a>
+            </Link>
 
             <p className="mt-5 text-sm leading-7 text-white/55">
               Every journey tells a story. Discover the world with a travel
               experience designed around comfort, connection and possibility.
             </p>
 
-            <div id="footer-contact" className="mt-7 space-y-3">
+            <div className="mt-7 space-y-3">
               <a
                 href="mailto:hello@aetherisairways.example"
                 className="flex items-center gap-3 text-xs text-white/65 transition-colors hover:text-sky-300"
@@ -109,7 +108,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Navigation groups */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
             {footerGroups.map((group) => (
               <div key={group.title}>
@@ -120,16 +118,29 @@ export default function Footer() {
                 <ul className="mt-5 space-y-4">
                   {group.links.map((link) => (
                     <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="group inline-flex items-center gap-1 text-xs leading-relaxed text-white/50 transition-colors hover:text-sky-300"
-                      >
-                        {link.label}
-                        <ArrowUpRight
-                          size={11}
-                          className="opacity-0 transition-opacity group-hover:opacity-100"
-                        />
-                      </a>
+                      {link.isRoute ? (
+                        <Link
+                          to={link.href}
+                          className="group inline-flex items-center gap-1 text-xs leading-relaxed text-white/50 transition-colors hover:text-sky-300"
+                        >
+                          {link.label}
+                          <ArrowUpRight
+                            size={11}
+                            className="opacity-0 transition-opacity group-hover:opacity-100"
+                          />
+                        </Link>
+                      ) : (
+                        <a
+                          href={link.href}
+                          className="group inline-flex items-center gap-1 text-xs leading-relaxed text-white/50 transition-colors hover:text-sky-300"
+                        >
+                          {link.label}
+                          <ArrowUpRight
+                            size={11}
+                            className="opacity-0 transition-opacity group-hover:opacity-100"
+                          />
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -138,7 +149,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div
           id="footer-legal"
           className="flex flex-col gap-5 pt-7 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between"
@@ -154,7 +164,7 @@ export default function Footer() {
             <a href="#footer-legal" className="transition-colors hover:text-white">
               Terms
             </a>
-            <a href="#top" className="transition-colors hover:text-white">
+            <a href="/#top" className="transition-colors hover:text-white">
               Back to top ↑
             </a>
           </div>
