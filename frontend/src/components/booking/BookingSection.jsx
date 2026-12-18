@@ -9,6 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 
+import Reveal from '../animations/Reveal.jsx';
+
 const CABIN_CLASSES = ['Economy', 'Business', 'First'];
 
 const AIRPORTS = [
@@ -25,7 +27,6 @@ const AIRPORTS = [
 
 const MAX_PASSENGERS = 9;
 
-// Get today's date using the user's local timezone.
 function getLocalDate() {
   const date = new Date();
   const year = date.getFullYear();
@@ -177,7 +178,6 @@ export default function BookingSection({ sectionRef }) {
   const totalPassengers =
     passengers.adults + passengers.children + passengers.infants;
 
-  // Close passenger selector when clicking outside.
   useEffect(() => {
     function handleOutsideClick(event) {
       if (
@@ -218,13 +218,8 @@ export default function BookingSection({ sectionRef }) {
       const total =
         updated.adults + updated.children + updated.infants;
 
-      if (total > MAX_PASSENGERS) {
-        return current;
-      }
-
-      if (updated.infants > updated.adults) {
-        return current;
-      }
+      if (total > MAX_PASSENGERS) return current;
+      if (updated.infants > updated.adults) return current;
 
       return updated;
     });
@@ -295,7 +290,6 @@ export default function BookingSection({ sectionRef }) {
       return;
     }
 
-    // This is the structured request we'll later send to the API Gateway.
     const searchDetails = {
       tripType,
       origin,
@@ -329,8 +323,8 @@ export default function BookingSection({ sectionRef }) {
     >
       <div className="mx-auto max-w-7xl">
 
-        {/* Section heading */}
-        <div className="mb-10 max-w-2xl">
+        {/* Animated section heading */}
+        <Reveal className="mb-10 max-w-2xl" direction="up">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-700">
             Aetheris Airways · Plan your journey
           </p>
@@ -343,249 +337,259 @@ export default function BookingSection({ sectionRef }) {
             Find your next journey with Aetheris Airways. Choose your
             destination, travel dates and preferred cabin.
           </p>
-        </div>
+        </Reveal>
 
-        {/* Booking form */}
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+        {/* Animated booking form */}
+        <Reveal
+          direction="up"
+          variant="pop"
+          delay={0.12}
+          duration={0.8}
         >
-          {/* Trip type and cabin class */}
-          <div className="flex flex-col justify-between gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap gap-2">
-              {[
-                { value: 'roundTrip', label: 'Round trip' },
-                { value: 'oneWay', label: 'One way' },
-              ].map((trip) => (
-                <button
-                  key={trip.value}
-                  type="button"
-                  onClick={() => handleTripTypeChange(trip.value)}
-                  aria-pressed={tripType === trip.value}
-                  className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
-                    tripType === trip.value
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+          >
+            {/* Trip type and cabin class */}
+            <div className="flex flex-col justify-between gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-center">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { value: 'roundTrip', label: 'Round trip' },
+                  { value: 'oneWay', label: 'One way' },
+                ].map((trip) => (
+                  <button
+                    key={trip.value}
+                    type="button"
+                    onClick={() => handleTripTypeChange(trip.value)}
+                    aria-pressed={tripType === trip.value}
+                    className={`rounded-full px-5 py-2.5 text-xs font-semibold transition ${
+                      tripType === trip.value
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {trip.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="flex items-center gap-3 text-xs font-medium text-slate-600">
+                Cabin class
+
+                <select
+                  value={cabinClass}
+                  onChange={(event) => {
+                    setCabinClass(event.target.value);
+                    setSearchMessage('');
+                  }}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-sky-600"
                 >
-                  {trip.label}
-                </button>
-              ))}
+                  {CABIN_CLASSES.map((cabin) => (
+                    <option key={cabin} value={cabin}>
+                      {cabin}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
-            <label className="flex items-center gap-3 text-xs font-medium text-slate-600">
-              Cabin class
-
-              <select
-                value={cabinClass}
+            {/* Departure and destination */}
+            <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+              <AirportField
+                label="From"
+                value={origin}
                 onChange={(event) => {
-                  setCabinClass(event.target.value);
+                  setOrigin(event.target.value);
                   setSearchMessage('');
                 }}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-sky-600"
-              >
-                {CABIN_CLASSES.map((cabin) => (
-                  <option key={cabin} value={cabin}>
-                    {cabin}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {/* Departure and destination */}
-          <div className="relative mt-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-            <AirportField
-              label="From"
-              value={origin}
-              onChange={(event) => {
-                setOrigin(event.target.value);
-                setSearchMessage('');
-              }}
-              excludeCode={destination}
-            />
-
-            <button
-              type="button"
-              onClick={handleSwap}
-              aria-label="Swap departure and destination"
-              className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-sky-600 hover:text-sky-700 sm:mb-4"
-            >
-              <ArrowLeftRight size={17} />
-            </button>
-
-            <AirportField
-              label="To"
-              value={destination}
-              onChange={(event) => {
-                setDestination(event.target.value);
-                setSearchMessage('');
-              }}
-              excludeCode={origin}
-            />
-          </div>
-
-          {/* Travel dates and passengers */}
-          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <DateField
-              label="Departure"
-              value={departureDate}
-              min={today}
-              onChange={(event) => {
-                const nextDate = event.target.value;
-
-                setDepartureDate(nextDate);
-
-                if (returnDate && nextDate > returnDate) {
-                  setReturnDate('');
-                }
-
-                setSearchMessage('');
-              }}
-            />
-
-            {tripType === 'roundTrip' && (
-              <DateField
-                label="Return"
-                value={returnDate}
-                min={departureDate || today}
-                onChange={(event) => {
-                  setReturnDate(event.target.value);
-                  setSearchMessage('');
-                }}
+                excludeCode={destination}
               />
-            )}
-
-            {/* Passenger selector */}
-            <div className="relative" ref={passengerPanelRef}>
-              <span className="mb-2 block text-xs font-medium text-slate-500">
-                Passengers
-              </span>
 
               <button
                 type="button"
-                onClick={() => setPassengerPanelOpen((open) => !open)}
-                aria-expanded={passengerPanelOpen}
-                aria-haspopup="dialog"
-                className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 text-left outline-none transition hover:border-sky-600"
+                onClick={handleSwap}
+                aria-label="Swap departure and destination"
+                className="flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-sky-600 hover:text-sky-700 sm:mb-4"
               >
-                <span className="flex items-center gap-3">
-                  <Users size={17} className="text-slate-400" />
-
-                  <span className="text-sm font-semibold text-slate-900">
-                    {totalPassengers}{' '}
-                    {totalPassengers === 1 ? 'Passenger' : 'Passengers'}
-                  </span>
-                </span>
-
-                <ChevronDown
-                  size={16}
-                  className={`text-slate-400 transition-transform ${
-                    passengerPanelOpen ? 'rotate-180' : ''
-                  }`}
-                />
+                <ArrowLeftRight size={17} />
               </button>
 
-              {passengerPanelOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Select passengers"
-                  className="absolute right-0 top-full z-30 mt-2 w-full min-w-[280px] rounded-xl border border-slate-200 bg-white p-5 shadow-xl"
-                >
-                  <PassengerCounter
-                    label="Adults"
-                    description="12 years and above"
-                    value={passengers.adults}
-                    min={1}
-                    max={
-                      MAX_PASSENGERS -
-                      passengers.children -
-                      passengers.infants
-                    }
-                    onChange={(value) =>
-                      updatePassenger('adults', value)
-                    }
-                  />
+              <AirportField
+                label="To"
+                value={destination}
+                onChange={(event) => {
+                  setDestination(event.target.value);
+                  setSearchMessage('');
+                }}
+                excludeCode={origin}
+              />
+            </div>
 
-                  <div className="border-t border-slate-100">
+            {/* Travel dates and passengers */}
+            <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <DateField
+                label="Departure"
+                value={departureDate}
+                min={today}
+                onChange={(event) => {
+                  const nextDate = event.target.value;
+
+                  setDepartureDate(nextDate);
+
+                  if (returnDate && nextDate > returnDate) {
+                    setReturnDate('');
+                  }
+
+                  setSearchMessage('');
+                }}
+              />
+
+              {tripType === 'roundTrip' && (
+                <DateField
+                  label="Return"
+                  value={returnDate}
+                  min={departureDate || today}
+                  onChange={(event) => {
+                    setReturnDate(event.target.value);
+                    setSearchMessage('');
+                  }}
+                />
+              )}
+
+              {/* Passenger selector */}
+              <div className="relative" ref={passengerPanelRef}>
+                <span className="mb-2 block text-xs font-medium text-slate-500">
+                  Passengers
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setPassengerPanelOpen((open) => !open)}
+                  aria-expanded={passengerPanelOpen}
+                  aria-haspopup="dialog"
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 text-left outline-none transition hover:border-sky-600"
+                >
+                  <span className="flex items-center gap-3">
+                    <Users size={17} className="text-slate-400" />
+
+                    <span className="text-sm font-semibold text-slate-900">
+                      {totalPassengers}{' '}
+                      {totalPassengers === 1 ? 'Passenger' : 'Passengers'}
+                    </span>
+                  </span>
+
+                  <ChevronDown
+                    size={16}
+                    className={`text-slate-400 transition-transform ${
+                      passengerPanelOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {passengerPanelOpen && (
+                  <div
+                    role="dialog"
+                    aria-label="Select passengers"
+                    className="absolute right-0 top-full z-30 mt-2 w-full min-w-[280px] rounded-xl border border-slate-200 bg-white p-5 shadow-xl"
+                  >
                     <PassengerCounter
-                      label="Children"
-                      description="2–11 years"
-                      value={passengers.children}
+                      label="Adults"
+                      description="12 years and above"
+                      value={passengers.adults}
+                      min={1}
                       max={
                         MAX_PASSENGERS -
-                        passengers.adults -
+                        passengers.children -
                         passengers.infants
                       }
                       onChange={(value) =>
-                        updatePassenger('children', value)
+                        updatePassenger('adults', value)
                       }
                     />
-                  </div>
 
-                  <div className="border-t border-slate-100">
-                    <PassengerCounter
-                      label="Infants"
-                      description="Under 2 years"
-                      value={passengers.infants}
-                      max={Math.min(
-                        passengers.adults,
-                        MAX_PASSENGERS -
+                    <div className="border-t border-slate-100">
+                      <PassengerCounter
+                        label="Children"
+                        description="2–11 years"
+                        value={passengers.children}
+                        max={
+                          MAX_PASSENGERS -
                           passengers.adults -
-                          passengers.children,
-                      )}
-                      onChange={(value) =>
-                        updatePassenger('infants', value)
-                      }
-                    />
+                          passengers.infants
+                        }
+                        onChange={(value) =>
+                          updatePassenger('children', value)
+                        }
+                      />
+                    </div>
+
+                    <div className="border-t border-slate-100">
+                      <PassengerCounter
+                        label="Infants"
+                        description="Under 2 years"
+                        value={passengers.infants}
+                        max={Math.min(
+                          passengers.adults,
+                          MAX_PASSENGERS -
+                            passengers.adults -
+                            passengers.children,
+                        )}
+                        onChange={(value) =>
+                          updatePassenger('infants', value)
+                        }
+                      />
+                    </div>
+
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+                      Maximum {MAX_PASSENGERS} passengers per search.
+                      Each infant must be accompanied by an adult.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setPassengerPanelOpen(false)}
+                      className="mt-4 w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+                    >
+                      Done
+                    </button>
                   </div>
-
-                  <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                    Maximum {MAX_PASSENGERS} passengers per search.
-                    Each infant must be accompanied by an adult.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => setPassengerPanelOpen(false)}
-                    className="mt-4 w-full rounded-lg bg-slate-900 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800"
-                  >
-                    Done
-                  </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Search and feedback */}
-          <div className="mt-8 flex flex-col gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p
-              aria-live="polite"
-              className={`max-w-xl text-xs leading-relaxed ${
-                messageType === 'error'
-                  ? 'text-red-600'
-                  : messageType === 'success'
-                    ? 'text-emerald-700'
-                    : 'text-slate-500'
-              }`}
-            >
-              {searchMessage ||
-                'Choose your travel details to start searching for available flights.'}
-            </p>
+            {/* Search and feedback */}
+            <div className="mt-8 flex flex-col gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p
+                aria-live="polite"
+                className={`max-w-xl text-xs leading-relaxed ${
+                  messageType === 'error'
+                    ? 'text-red-600'
+                    : messageType === 'success'
+                      ? 'text-emerald-700'
+                      : 'text-slate-500'
+                }`}
+              >
+                {searchMessage ||
+                  'Choose your travel details to start searching for available flights.'}
+              </p>
 
-            <button
-              type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-7 py-4 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
-            >
-              <Search size={17} />
-              Search flights
-            </button>
-          </div>
-        </form>
+              <button
+                type="submit"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-900 px-7 py-4 text-sm font-semibold text-white transition hover:bg-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2"
+              >
+                <Search size={17} />
+                Search flights
+              </button>
+            </div>
+          </form>
+        </Reveal>
 
-        <p className="mt-5 text-center text-xs text-slate-400">
-          Your journey, your way. Discover more with Aetheris Airways.
-        </p>
+        {/* Animated bottom tagline */}
+        <Reveal delay={0.2} duration={0.7}>
+          <p className="mt-5 text-center text-xs text-slate-400">
+            Your journey, your way. Discover more with Aetheris Airways.
+          </p>
+        </Reveal>
       </div>
     </section>
   );

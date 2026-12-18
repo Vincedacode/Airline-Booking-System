@@ -1,14 +1,13 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Menu, Plane, X } from 'lucide-react';
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#top' },
-  { label: 'Destinations', href: '#destinations' },
-  { label: 'Flights', href: '#popular-flights' },
-  { label: 'Why Aetheris', href: '#why-aetheris' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/#top' },
+  { label: 'Destinations', href: '/#destinations' },
+  { label: 'Flights', href: '/#popular-flights' },
+  { label: 'Why Aetheris', href: '/#why-aetheris' },
+  { label: 'Contact', href: '/contact', isRoute: true },
 ];
 
 export default function Navbar({ pastHero = false }) {
@@ -19,6 +18,34 @@ export default function Navbar({ pastHero = false }) {
 
   const closeMenu = () => setMenuOpen(false);
 
+  const renderNavLink = (link) => {
+    const className = `text-[13px] font-medium transition-colors hover:opacity-70 ${mutedColor}`;
+
+    if (link.isRoute) {
+      return (
+        <Link
+          key={link.label}
+          to={link.href}
+          onClick={closeMenu}
+          className={className}
+        >
+          {link.label}
+        </Link>
+      );
+    }
+
+    return (
+      <a
+        key={link.label}
+        href={link.href}
+        onClick={closeMenu}
+        className={className}
+      >
+        {link.label}
+      </a>
+    );
+  };
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
@@ -28,8 +55,6 @@ export default function Navbar({ pastHero = false }) {
       }`}
     >
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-
-        {/* Brand */}
         <Link
           to="/"
           onClick={closeMenu}
@@ -56,23 +81,13 @@ export default function Navbar({ pastHero = false }) {
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-8 lg:flex"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className={`text-[13px] font-medium transition-colors hover:opacity-70 ${mutedColor}`}
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map(renderNavLink)}
         </nav>
 
-        {/* Desktop Authentication */}
         <div className="hidden items-center gap-5 lg:flex">
           <Link
             to="/login"
@@ -97,7 +112,6 @@ export default function Navbar({ pastHero = false }) {
           </Link>
         </div>
 
-        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
@@ -108,13 +122,14 @@ export default function Navbar({ pastHero = false }) {
           }`}
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
           aria-expanded={menuOpen}
+          aria-controls="mobile-navigation"
         >
           {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
       </div>
 
-      {/* Mobile Navigation */}
       <div
+        id="mobile-navigation"
         className={`overflow-hidden transition-all duration-300 ease-in-out lg:hidden ${
           menuOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 opacity-0'
         }`}
@@ -125,20 +140,33 @@ export default function Navbar({ pastHero = false }) {
           }`}
         >
           <nav aria-label="Mobile navigation" className="flex flex-col">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={closeMenu}
-                className={`border-b py-3 text-sm font-medium transition-colors ${
-                  pastHero
-                    ? 'border-slate-100 text-slate-700 hover:text-slate-950'
-                    : 'border-white/10 text-white/85 hover:text-white'
-                }`}
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const className = `border-b py-3 text-sm font-medium transition-colors ${
+                pastHero
+                  ? 'border-slate-100 text-slate-700 hover:text-slate-950'
+                  : 'border-white/10 text-white/85 hover:text-white'
+              }`;
+
+              return link.isRoute ? (
+                <Link
+                  key={link.label}
+                  to={link.href}
+                  onClick={closeMenu}
+                  className={className}
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={closeMenu}
+                  className={className}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-4">
