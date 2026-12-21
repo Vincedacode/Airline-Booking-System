@@ -48,7 +48,10 @@ export default function Home() {
             onBookFlightClick={scrollToBookingSection}
           />
         </div>
-        <BookingSection sectionRef={bookingSectionRef} />
+       <BookingSection
+  sectionRef={bookingSectionRef}
+  id="booking-anchor"
+/>
         <ExploreDestinations/>
         <PopularFlights/>
         <PromoBanner/>
