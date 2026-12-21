@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Menu, Plane, X } from 'lucide-react';
 
 const NAV_LINKS = [
   { label: 'Home', href: '/#top' },
-  { label: 'Destinations', href: '/#destinations' },
+  { label: 'Destinations', href: '/americas', isRoute: true },
   { label: 'Flights', href: '/#popular-flights' },
   { label: 'Why Aetheris', href: '/why-aetheris', isRoute: true },
   { label: 'Contact', href: '/contact', isRoute: true },
@@ -13,10 +14,72 @@ const NAV_LINKS = [
 export default function Navbar({ pastHero = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const textColor = pastHero ? 'text-slate-900' : 'text-white';
   const mutedColor = pastHero ? 'text-slate-600' : 'text-white/80';
 
   const closeMenu = () => setMenuOpen(false);
+
+  // Handle navigation to homepage sections from any page.
+ const handleSectionNavigation = (event, href) => {
+  event.preventDefault();
+  closeMenu();
+
+  navigate(href);
+};
+
+useEffect(() => {
+  if (location.pathname !== '/' || !location.hash) return;
+
+  const hash = location.hash.slice(1);
+
+  let attempts = 0;
+  let frameId;
+
+  const scrollToTarget = () => {
+    const target = document.getElementById(hash);
+
+    if (target) {
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.scrollY - 76,
+        behavior: 'smooth',
+      });
+      return;
+    }
+
+    // Retry briefly if the homepage section hasn't rendered yet.
+    if (attempts < 10) {
+      attempts += 1;
+      frameId = requestAnimationFrame(scrollToTarget);
+    }
+  };
+
+  frameId = requestAnimationFrame(scrollToTarget);
+
+  return () => cancelAnimationFrame(frameId);
+}, [location.pathname, location.hash]);
+
+  // Scroll after the homepage has rendered.
+  useEffect(() => {
+    if (location.pathname !== '/' || !location.hash) return;
+
+    const hash = location.hash.slice(1);
+
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(hash);
+
+      if (target) {
+        window.scrollTo({
+          top: target.getBoundingClientRect().top + window.scrollY - 76,
+          behavior: 'smooth',
+        });
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
 
   const renderNavLink = (link) => {
     const className = `text-[13px] font-medium transition-colors hover:opacity-70 ${mutedColor}`;
@@ -38,7 +101,7 @@ export default function Navbar({ pastHero = false }) {
       <a
         key={link.label}
         href={link.href}
-        onClick={closeMenu}
+        onClick={(event) => handleSectionNavigation(event, link.href)}
         className={className}
       >
         {link.label}
@@ -75,12 +138,15 @@ export default function Navbar({ pastHero = false }) {
             <span className="font-display text-lg font-bold tracking-[0.12em]">
               AETHERIS
             </span>
-            <span className={`mt-1 text-[9px] font-semibold tracking-[0.32em] ${mutedColor}`}>
+            <span
+              className={`mt-1 text-[9px] font-semibold tracking-[0.32em] ${mutedColor}`}
+            >
               AIRWAYS
             </span>
           </span>
         </Link>
 
+        {/* Desktop navigation */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-8 lg:flex"
@@ -88,6 +154,7 @@ export default function Navbar({ pastHero = false }) {
           {NAV_LINKS.map(renderNavLink)}
         </nav>
 
+        {/* Desktop authentication links */}
         <div className="hidden items-center gap-5 lg:flex">
           <Link
             to="/login"
@@ -112,6 +179,7 @@ export default function Navbar({ pastHero = false }) {
           </Link>
         </div>
 
+        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
@@ -128,6 +196,7 @@ export default function Navbar({ pastHero = false }) {
         </button>
       </div>
 
+      {/* Mobile navigation */}
       <div
         id="mobile-navigation"
         className={`overflow-hidden transition-all duration-300 ease-in-out lg:hidden ${
@@ -160,7 +229,9 @@ export default function Navbar({ pastHero = false }) {
                 <a
                   key={link.label}
                   href={link.href}
-                  onClick={closeMenu}
+                  onClick={(event) =>
+                    handleSectionNavigation(event, link.href)
+                  }
                   className={className}
                 >
                   {link.label}
