@@ -6,7 +6,7 @@ const NAV_LINKS = [
   { label: 'Home', href: '/#top' },
   { label: 'Destinations', href: '/#destinations' },
   { label: 'Flights', href: '/#popular-flights' },
-  { label: 'Why Aetheris', href: '/#why-aetheris' },
+  { label: 'Why Aetheris', href: '/why-aetheris', isRoute: true },
   { label: 'Contact', href: '/contact', isRoute: true },
 ];
 
