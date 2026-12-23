@@ -9,6 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 
+import { useNavigate } from 'react-router-dom';
+
 import Reveal from '../animations/Reveal.jsx';
 
 const CABIN_CLASSES = ['Economy', 'Business', 'First'];
@@ -154,6 +156,7 @@ function PassengerCounter({
 }
 
 export default function BookingSection({ sectionRef }) {
+  const navigate = useNavigate();
   const passengerPanelRef = useRef(null);
 
   const [tripType, setTripType] = useState('roundTrip');
@@ -305,14 +308,13 @@ export default function BookingSection({ sectionRef }) {
       cabinClass,
     };
 
-    console.log('Flight search request:', searchDetails);
+    navigate('/booking/results', {
+  state: {
+    searchDetails,
+  },
+});
 
-    showMessage(
-      `Your ${origin} → ${destination} search details are ready. Flight availability will be connected when the backend is ready.`,
-      'success',
-    );
-
-    setPassengerPanelOpen(false);
+setPassengerPanelOpen(false);
   };
 
   return (

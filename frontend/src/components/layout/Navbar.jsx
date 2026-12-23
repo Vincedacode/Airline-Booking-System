@@ -6,7 +6,7 @@ import { ArrowUpRight, Menu, Plane, X } from 'lucide-react';
 const NAV_LINKS = [
   { label: 'Home', href: '/#top' },
   { label: 'Destinations', href: '/americas', isRoute: true },
-  { label: 'Flights', href: '/#popular-flights' },
+  { label: 'Flights', href: '/#booking-anchor' },
   { label: 'Why Aetheris', href: '/why-aetheris', isRoute: true },
   { label: 'Contact', href: '/contact', isRoute: true },
 ];
