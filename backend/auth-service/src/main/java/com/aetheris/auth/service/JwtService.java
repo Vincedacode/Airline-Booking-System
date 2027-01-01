@@ -27,13 +27,14 @@ public class JwtService {
     }
 
     // Generate a JWT for an authenticated user
-    public String generateToken(String email, Role role) {
+    public String generateToken(String email, Long userId, Role role) {
 
         Date now = new Date();
         Date expiration = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
                 .subject(email)
+                .claim("userId", userId)
                 .claim("role", role.name())
                 .issuedAt(now)
                 .expiration(expiration)
@@ -44,6 +45,11 @@ public class JwtService {
     // Extract email from token
     public String extractEmail(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    // Extract user ID from token
+    public Long extractUserId(String token) {
+        return extractAllClaims(token).get("userId", Long.class);
     }
 
     // Extract role from token
