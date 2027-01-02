@@ -94,6 +94,53 @@ public class BookingService {
                 .toList();
     }
 
+    public BookingResponse getBookingById(Long userId, Long bookingId) {
+
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Booking not found"
+                ));
+
+        if (!booking.getUserId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Booking not found"
+            );
+        }
+
+        return mapToResponse(booking);
+    }
+
+    public BookingResponse confirmBooking(Long userId, Long bookingId) {
+
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Booking not found"
+                ));
+
+        if (!booking.getUserId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Booking not found"
+            );
+        }
+
+        if (!"PENDING".equalsIgnoreCase(booking.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Only pending bookings can be confirmed"
+            );
+        }
+
+        booking.setStatus("CONFIRMED");
+
+        Booking updatedBooking = bookingRepository.save(booking);
+
+        return mapToResponse(updatedBooking);
+    }
+
     private BookingResponse mapToResponse(Booking booking) {
 
         return new BookingResponse(
