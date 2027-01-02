@@ -44,4 +44,26 @@ public class BookingController {
 
         return bookingService.getMyBookings(userId);
     }
+
+    @GetMapping("/{id}")
+    public BookingResponse getBookingById(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        Long userId = (Long) authentication.getPrincipal();
+
+        return bookingService.getBookingById(userId, id);
+    }
+
+    @PostMapping("/{id}/confirm")
+    public BookingResponse confirmBooking(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        Long userId = (Long) authentication.getPrincipal();
+
+        return bookingService.confirmBooking(userId, id);
+    }
 }
